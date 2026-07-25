@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elevation Académie - Cours de Montage Vidéo</title>
+    
+    <link class="link-favicon" rel="icon" href="https://img.icons8.com/fluency/48/star--v1.png" type="image/png">
+    
+    <!-- Enpòte bibliyotèk pou jenere PDF la dirèkteman nan navigatè a -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f4f7f6; color: #333; scroll-behavior: smooth; }
+
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.05); flex-wrap: wrap; gap: 10px; }
+        .logo-container-elevation { display: flex; align-items: center; gap: 10px; }
+        .logo-container-elevation img { height: 45px; display: block; object-fit: contain; }
+        .nom-academie-header { font-weight: bold; color: #1b4d3e; letter-spacing: 1px; text-transform: uppercase; font-size: 14px; }
+        .titre-page-espace { font-weight: bold; color: #ff9f43; font-size: 12px; text-transform: uppercase; background: #fff8f0; padding: 5px 10px; border-radius: 4px; border: 1px solid #ffe8cc; }
+
+        .user-welcome-container { max-width: 1200px; margin: 20px auto 0 auto; padding: 0 15px; scroll-margin-top: 20px; }
+        .user-welcome-box { background: white; padding: 15px 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .user-welcome-text { font-size: 15px; font-weight: bold; color: #1b4d3e; }
+        .user-input-form { display: flex; gap: 10px; width: 100%; max-width: 400px; }
+        .user-input-form input { flex: 1; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; outline: none; }
+        .user-input-form input:focus { border-color: #1b4d3e; box-shadow: 0 0 0 2px rgba(27,77,62,0.1); }
+        .user-input-form button { background: #1b4d3e; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .user-input-form button:hover { background: #143a2e; }
+
+        .btn-deconnexion { background: #e11d48; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; text-transform: uppercase; margin-left: 10px; }
+        .btn-deconnexion:hover { background: #be123c; }
+
+        .global-progress-container { max-width: 1200px; margin: 15px auto 0 auto; padding: 0 15px; }
+        .global-progress-box { background: white; padding: 15px 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .global-progress-info { display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; color: #1b4d3e; margin-bottom: 8px; text-transform: uppercase; }
+        .global-bar-bg { width: 100%; background-color: #e2e8f0; height: 14px; border-radius: 7px; overflow: hidden; }
+        .global-bar-fill { width: 0%; height: 100%; background-color: #2ec4b6; transition: width 0.4s ease; }
+
+        .main-container { max-width: 1200px; margin: 20px auto; padding: 0 15px; display: grid; grid-template-columns: 1fr 360px; gap: 20px; }
+        
+        @media (max-width: 900px) { 
+            .main-container { grid-template-columns: 1fr; margin: 10px auto; } 
+            header { justify-content: center; text-align: center; }
+            .global-progress-container, .user-welcome-container { margin: 10px auto 0 auto; }
+            .user-welcome-box { flex-direction: column; text-align: center; }
+            .user-input-form { max-width: 100%; }
+        }
+
+        .video-player-section, .pdf-reader-section { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        
+        .video-wrapper { position: relative; width: 100%; height: 0; padding-bottom: 56.25%; background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .video-wrapper video, .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; border: none; object-fit: contain; }
+        
+        .course-info h2 { color: #1b4d3e; font-size: 20px; margin-bottom: 10px; text-transform: uppercase; font-weight: 800; }
+        .course-info p { color: #4a5568; line-height: 1.6; font-size: 14px; margin-bottom: 20px; }
+
+        .forms-container { display: none; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; text-align: left; }
+        .quiz-question { margin-bottom: 20px; padding: 15px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .quiz-question h4 { color: #1b4d3e; margin-bottom: 10px; font-size: 15px; }
+        .quiz-options label { display: block; margin-bottom: 8px; font-size: 14px; cursor: pointer; }
+
+        .btn-validation-form { display: inline-block; background: #ff9f43; color: white; border: none; padding: 12px 25px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 15px; margin-top: 15px; text-transform: uppercase; width: 100%; text-decoration: none; text-align: center; }
+
+        /* ESTIL SÈTIFIKA OFISYÈL ELEVATION ACADÉMIE */
+        .certificate-wrapper-main { display: none; }
+        .certificate-container { background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 8px solid #1b4d3e; text-align: center; position: relative; }
+        .cert-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px; }
+        .cert-logo { height: 60px; object-fit: contain; }
+        .cert-school-info h4 { font-size: 14px; color: #1b4d3e; letter-spacing: 1px; text-transform: uppercase; }
+        .cert-school-info p { font-size: 11px; color: #666; text-transform: uppercase; }
+        
+        .cert-title { font-size: 26px; font-weight: 900; color: #1b4d3e; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 2px; }
+        .cert-subtitle { font-size: 14px; color: #ff9f43; font-weight: bold; text-transform: uppercase; margin-bottom: 20px; }
+        .cert-body-text { font-size: 14px; color: #4a5568; margin-bottom: 15px; font-style: italic; }
+        
+        .cert-student-name { font-size: 28px; font-weight: 800; color: #1b4d3e; border-bottom: 2px dashed #ff9f43; display: inline-block; padding: 0 20px; margin: 10px 0 20px 0; }
+        .cert-desc { font-size: 13px; color: #4a5568; line-height: 1.6; margin-bottom: 25px; max-width: 650px; margin-left: auto; margin-right: auto; }
+        
+        .cert-footer-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px; flex-wrap: wrap; gap: 20px; }
+        .cert-signature-box { text-align: center; flex: 1; min-width: 200px; }
+        .cert-signature-box img { height: 50px; object-fit: contain; margin-bottom: 5px; }
+        .cert-signature-box p.name { font-weight: bold; font-size: 13px; color: #1b4d3e; text-transform: uppercase; }
+        .cert-signature-box p.title-sig { font-size: 11px; color: #666; text-transform: uppercase; }
+        .cert-code-text { font-size: 10px; color: #888; margin-top: 5px; }
+
+        .btn-download-pdf { background: #1b4d3e; color: white; border: none; padding: 14px 25px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 20px; text-transform: uppercase; width: 100%; transition: 0.2s; box-shadow: 0 4px 10px rgba(27,77,62,0.2); }
+        .btn-download-pdf:hover { background: #143a2e; }
+
+        .sidebar-playlist { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; height: fit-content; }
+        .sidebar-playlist h3 { color: #1b4d3e; margin-bottom: 15px; font-size: 16px; border-bottom: 2px solid #f4f7f6; padding-bottom: 10px; text-transform: uppercase; font-weight: 800; }
+        
+        .playlist-items { display: flex; flex-direction: column; gap: 10px; max-height: 600px; overflow-y: auto; padding-right: 5px; }
+        .step-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.3s ease; position: relative; }
+        .step-item.active { background: #1b4d3e; color: white; border-color: #1b4d3e; }
+        .step-item.locked { opacity: 0.5; cursor: not-allowed; background: #e2e8f0; }
+        
+        .step-left-info { display: flex; align-items: center; gap: 10px; }
+        .step-item .icon { font-size: 16px; }
+        .step-title { font-size: 13px; font-weight: 600; }
+        .live-badge-status { font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: bold; white-space: nowrap; }
+
+        .custom-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 11000; padding: 15px; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; text-align: center; max-width: 400px; width: 100%; }
+        .modal-btn { background: #ff9f43; color: white; border: none; padding: 12px 25px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px; }
+
+        footer { background: #1b4d3e; color: white; text-align: center; padding: 30px 15px; margin-top: 40px; border-top: 4px solid #ff9f43; }
+        footer a { color: #ff9f43; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="popup-modal" class="custom-modal">
+        <div class="modal-content">
+            <h3 id="modal-titre" style="color: #1b4d3e; margin-bottom: 10px;">Notification</h3>
+            <p id="modal-mesaj" style="color: #555; font-size: 14px; line-height: 1.5;">Message...</p>
+            <button class="modal-btn" id="modal-bouton-femen">OK</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo-container-elevation">
+            <img src="logo.png.png" alt="Logo Elevation Académie">
+            <span class="nom-academie-header">ELEVATION ACADÉMIE</span>
+        </div>
+        <div class="titre-page-espace">Montage Vidéo Pro</div>
+    </header>
+
+    <div id="welcome-area" class="user-welcome-container">
+        <div class="user-welcome-box">
+            <div id="user-display-status" class="user-welcome-text">👋 Bienvenue à l'Académie ! Veuillez entrer votre nom pour débloquer les cours et sauvegarder votre progression.</div>
+            <div id="user-form-block" class="user-input-form">
+                <input type="text" id="student-name-input" placeholder="Votre nom complet...">
+                <button onclick="soveNonEtidyan()">Commencer</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="global-progress-container">
+        <div class="global-progress-box">
+            <div class="global-progress-info">
+                <span>Progression générale du cours</span>
+                <span id="txt-progression-globale">0% (0/17)</span>
+            </div>
+            <div class="global-bar-bg">
+                <div id="global-bar-fill-element" class="global-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="main-content-area">
+            
+            <!-- SEKSYON PDF (ANVAN PREMYE VIDEYO A) -->
+            <div id="pdf-section-block" class="pdf-reader-section" style="display: none;">
+                <div class="course-info">
+                    <h2 id="pdf-titre-pati">Document d'Introduction au Cours</h2>
+                    <p id="pdf-deskripsyon">Veuillez consulter le document PDF ci-dessous avant de commencer les modules vidéo.</p>
+                </div>
+                <div style="width: 100%; height: 500px; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; margin-bottom: 15px;">
+                    <iframe id="pdf-frame-viewer" src="document.pdf" width="100%" height="100%" style="border: none;"></iframe>
+                </div>
+                <button class="btn-validation-form" id="btn-valide-pdf" onclick="validePdfAktif()" style="background: #2ec4b6;">J'ai lu et consulté ce document</button>
+            </div>
+
+            <!-- SEKSYON VIDEYO -->
+            <div id="player-section-block" class="video-player-section" style="display: none;">
+                <div class="video-wrapper" id="video-container-wrapper">
+                    <!-- Dinamikman pral chanje ant Iframe oubyen Balis Video Lokal -->
+                </div>
+                <div class="course-info">
+                    <h2 id="titre-pati-aktyel">Chargement...</h2>
+                    <p id="deskripsyon-pati-aktyel">Veuillez patienter...</p>
+                    
+                    <button class="btn-validation-form" id="btn-valide-videyo" onclick="valideVideyoAktyel()" style="margin-top: 15px; background: #2ec4b6; display: none;">J'ai terminé de regarder cette vidéo</button>
+                </div>
+            </div>
+
+            <!-- SEKSYON EGZAMEN -->
+            <div id="forms-section-block" class="forms-container">
+                <h2 id="forms-title" style="color: #1b4d3e; margin-bottom: 10px;">Examen de Passage</h2>
+                <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Répondez aux questions ci-dessous. Vous devez obtenir au moins <strong>70%</strong> de bonnes réponses pour valider et passer à la suite.</p>
+                
+                <div id="quiz-container-content"></div>
+
+                <button class="btn-validation-form" onclick="soumètEgzamenSit()">Soumettre l'examen</button>
+            </div>
+
+            <!-- SEKSYON SÈTIFIKA OFISYÈL AK BOUTON TELECHAJE PDF -->
+            <div id="certificate-section-block" class="certificate-wrapper-main">
+                <div id="certificate-content-box" class="certificate-container">
+                    <div class="cert-header">
+                        <img src="logo.png.png" alt="Logo" class="cert-logo">
+                        <div class="cert-school-info">
+                            <h4>Akademi Elevasyon</h4>
+                            <p>Élévation Académie - École Professionnelle</p>
+                        </div>
+                    </div>
+
+                    <div class="cert-title">Certificat de Formation</div>
+                    <div class="cert-subtitle">Attribué avec succès</div>
+
+                    <div class="cert-body-text">Nous certifions par la présente que</div>
+                    <div id="certificat-nom-etidyan" class="cert-student-name">[Nom de l'Étudiant]</div>
+                    
+                    <p class="cert-desc">
+                        a suivi avec assiduité et validé avec succès la formation professionnelle intitulée<br>
+                        <strong>MONTAGE VIDÉO & TECH. STREAMING (REGGIE)</strong><br><br>
+                        Au cours de cette formation, le (la) participant(e) a acquis des compétences pratiques et théoriques et a fait preuve d'excellence et d'une bonne maîtrise des outils d'Adobe Première Pro et d'Obs Studio. Ce certificat valide sa réussite dans le cours et peut servir à toutes fins utiles.
+                    </p>
+
+                    <div class="cert-footer-grid">
+                        <div class="cert-signature-box">
+                            <img src="siyati_directrice.png" alt="Siyati Direktè" onerror="this.style.display='none'">
+                            <p class="name">Misterline NORMIL</p>
+                            <p class="title-sig">Directrice</p>
+                        </div>
+                        <div class="cert-signature-box">
+                            <p class="name" style="font-size: 12px; margin-bottom: 20px;">Christ Adelson JOSEPH</p>
+                            <p class="title-sig">Professeur</p>
+                            <p class="cert-code-text">code: 001-125-8-908</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bouton pou telechaje sètifika a an PDF -->
+                <button class="btn-download-pdf" onclick="telechajeSetifikaPDF()">📥 Télécharger mon certificat en PDF</button>
+            </div>
+
+        </div>
+
+        <div class="sidebar-playlist">
+            <h3>Progression du cours</h3>
+            <div class="playlist-items" id="playlist-steps-container"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 Elevation Académie. Tous droits réservés.</p>
+        <p>Email : <a href="mailto:elevationsa12@gmail.com">elevationsa12@gmail.com</a></p>
+    </footer>
+
+    <script>
+    let dataEtapYo = [
+        { id: 0, tip: 'pdf', tit: '📖 Document PDF d\'Introduction', desc: 'Consultez le document de présentation du cours.', pdfSrc: 'document.pdf', debloke: true, fini: false },
+        { id: 1, tip: 'kou', tit: 'Pati 1: Introduction au Montage', desc: 'Découvrez les bases fondamentales.', videoSrc: 'https://www.googleapis.com/drive/v3/files/1obM6nRee48n2u5TXU137HBf1yPTeO9ku?alt=media', debloke: false, fini: false, isGoogleDrive: true },
+        { id: 2, tip: 'kou', tit: 'Pati 2: Organisation des Rushs', desc: 'Apprenez à structurer vos fichiers.', videoSrc: 'part 2 .mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 3, tip: 'kou', tit: 'Pati 3: Maîtriser le Cut', desc: 'Savoir couper au bon moment.', videoSrc: 'part 3 .mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 4, tip: 'kou', tit: 'Pati 4: L\'environnement Audio', desc: 'Gérer les volumes, voix et musiques.', videoSrc: 'part 4 .mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 5, tip: 'kou', tit: 'Pati 5: Les Secrets des Transitions', desc: 'Enchaîner vos plans de manière fluide.', videoSrc: 'part 5 .mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 6, tip: 'kou', tit: 'Pati 6: Titres et Habillage Textes', desc: 'Ajouter des sous-titres animés.', videoSrc: 'part 6.mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 7, tip: 'kou', tit: 'Pati 7: Colorimétrie & Filtres', desc: 'Donner un aspect cinéma à vos vidéos.', videoSrc: 'part 7 .mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 8, tip: 'egzamen', tit: '📝 Examen Mi-Parcours', debloke: false, fini: false },
+        { id: 9, tip: 'kou', tit: 'Pati 8: Effets de Vitesse (Slow Motion)', desc: 'Maîtriser les ralentis et accélérés.', videoSrc: 'part 8 .mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 10, tip: 'kou', tit: 'Pati 9: Sound Design & Effets Sonores', desc: 'Donner du relief grâce à l\'audio.', videoSrc: 'part 9 .mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 11, tip: 'kou', tit: 'Pati 10: Effets Visuels Spéciaux', desc: 'Intégrer des effets dynamiques.', videoSrc: 'part 10 .mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 12, tip: 'kou', tit: 'Pati 11: Gestion du Multicaméra', desc: 'Synchroniser et monter plusieurs caméras.', videoSrc: 'part 11 .mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 13, tip: 'kou', tit: 'Pati 12: Masques et Détournements', desc: 'Utiliser les masques de fusion.', videoSrc: 'part 12.mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 14, tip: 'kou', tit: 'Pati 13: Étalonnage Avancé', desc: 'Maîtriser les roues chromatiques.', videoSrc: 'part 13 .mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 15, tip: 'kou', tit: 'Pati 14: Rendu & Meilleurs Formats Export', desc: 'Exporter pour TikTok, Instagram et YouTube.', videoSrc: 'part 14.mp4', debloke: false, fini: false, isGoogleDrive: false },
+        { id: 16, tip: 'egzamen', tit: '📝 Examen Final de Certification', debloke: false, fini: false },
+        { id: 17, tip: 'certificat', tit: '🎓 Votre Certificat', debloke: false }
+    ];
+
+    const kesyonEgzamenYo = [
+        { q: "1. Kisa ki objektif prensipal yon 'Cut' nan montaj videyo?", options: ["Koupe pati ki pa bon yo epi mare plan yo ansanm", "Chanje koulè videyo a nèt", "Mete mizik fò sou li"], repons: 0 },
+        { q: "2. Ki fòma ekspòtasyon ki pi rekomande pou rezo sosyal tankou TikTok ak Instagram Reels?", options: ["16:9 orizontal", "9:16 vètikal", "Carré sèlman"], repons: 1 },
+        { q: "3. Pou ki rezon nou fè 'Colorimétrie' sou yon videyo?", options: ["Pou diminye kalite li", "Pou bay li yon aparans sinematik ak balanse koulè yo", "Pou retire son an"], repons: 1 },
+        { q: "4. Kijan yo rele efè ki pèmèt ou ralanti yon videyo pou l fè 'Slow Motion'?", options: ["Fast Motion", "Effet de Vitesse / Ralenti", "Cut simple"], repons: 1 },
+        { q: "5. Ki eleman ki pi enpòtan pou kenbe atansyon yon moun ki ap gade yon piblisite videyo?", options: ["Premye segonn yo (Hook)", "Longè videyo a ki dwe gen 3èdtan", "Pa mete okenn tèks"], repons: 0 }
+    ];
+
+    const kopiDataOrijinal = JSON.parse(JSON.stringify(dataEtapYo));
+    let etapAktyelId = 0;
+
+    window.onload = () => {
+        chajeMemwaPwofresyon();
+        afichePlaylist();
+        ChajeEtap(etapAktyelId);
+        kalkilePwogresyonJeneral();
+    };
+
+    function soveNonEtidyan() {
+        const non = document.getElementById("student-name-input").value.trim();
+        if(non === "") {
+            montreModal("Attention", "Veuillez entrer votre nom pour enregistrer votre progression.");
+            return;
+        }
+        localStorage.setItem("elevation_student_name", non);
+        mizajouEspasSalyasyon(non);
+        soveMemwaPwogresyon();
+        montreModal("Bienvenue", "Votre compte est prêt ! Vous pouvez maintenant consulter les cours.");
+        ChajeEtap(etapAktyelId);
+    }
+
+    function mizajouEspasSalyasyon(non) {
+        document.getElementById("user-display-status").innerHTML = `
+            🎓 Étudiant : <strong>${non}</strong> | 
+            <span style="color: #ff9f43; font-size:13px;">Progression sauvegardée automatiquement.</span>
+            <button class="btn-deconnexion" onclick="dekonekteEtidyan()">Déconnexion</button>
+        `;
+        document.getElementById("user-form-block").style.display = "none";
+        document.getElementById("certificat-nom-etidyan").textContent = non;
+    }
+
+    function dekonekteEtidyan() {
+        localStorage.removeItem("elevation_student_name");
+        localStorage.removeItem("elevation_current_step");
+        localStorage.removeItem("elevation_steps_data");
+        
+        dataEtapYo = JSON.parse(JSON.stringify(kopiDataOrijinal));
+        etapAktyelId = 0;
+
+        document.getElementById("user-display-status").innerHTML = "👋 Bienvenue à l'Académie ! Veuillez entrer votre nom pour débloquer les cours et sauvegarder votre progression.";
+        document.getElementById("user-form-block").style.display = "flex";
+        document.getElementById("student-name-input").value = "";
+
+        ChajeEtap(0);
+        kalkilePwogresyonJeneral();
+        montreModal("Déconnexion", "Vous avez été déconnecté avec succès.");
+    }
+
+    function soveMemwaPwogresyon() {
+        if (!localStorage.getItem("elevation_student_name")) return; 
+        localStorage.setItem("elevation_current_step", etapAktyelId);
+        localStorage.setItem("elevation_steps_data", JSON.stringify(dataEtapYo));
+    }
+
+    function chajeMemwaPwofresyon() {
+        const nonSove = localStorage.getItem("elevation_student_name");
+        if (nonSove) {
+            mizajouEspasSalyasyon(nonSove);
+        }
+
+        const etapSove = localStorage.getItem("elevation_current_step");
+        const dataSove = localStorage.getItem("elevation_steps_data");
+
+        if (dataSove && etapSove && nonSove) {
+            const parsedData = JSON.parse(dataSove);
+            parsedData.forEach((etap, index) => {
+                if(dataEtapYo[index]) {
+                    dataEtapYo[index].debloke = etap.debloke;
+                    dataEtapYo[index].fini = etap.fini;
+                }
+            });
+            etapAktyelId = parseInt(etapSove);
+        }
+    }
+
+    function kalkilePwogresyonJeneral() {
+        const nivoYo = dataEtapYo.filter(e => e.tip === 'kou' || e.tip === 'egzamen' || e.tip === 'pdf');
+        const kantiteFini = nivoYo.filter(e => e.fini === true).length;
+        const totalTes = nivoYo.length;
+        
+        let pousantajJeneral = Math.floor((kantiteFini / totalTes) * 100);
+        
+        const textElement = document.getElementById("txt-progression-globale");
+        const barElement = document.getElementById("global-bar-fill-element");
+        
+        barElement.style.width = `${pousantajJeneral}%`;
+        
+        if (kantiteFini === totalTes) {
+            textElement.textContent = "Achevé (100%)";
+            barElement.style.backgroundColor = "#2ec4b6";
+        } else {
+            textElement.textContent = `${pousantajJeneral}% (${kantiteFini}/${totalTes})`;
+        }
+    }
+
+    function montreModal(titre, mesaj) {
+        const modal = document.getElementById("popup-modal");
+        document.getElementById("modal-titre").textContent = titre;
+        document.getElementById("modal-mesaj").textContent = mesaj;
+        document.getElementById("modal-bouton-femen").onclick = () => modal.style.display = "none";
+        modal.style.display = "flex";
+    }
+
+    function afichePlaylist() {
+        const container = document.getElementById("playlist-steps-container");
+        container.innerHTML = "";
+
+        dataEtapYo.forEach(etap => {
+            const div = document.createElement("div");
+            div.className = `step-item ${etap.id === etapAktyelId ? 'active' : ''} ${!etap.debloke ? 'locked' : ''}`;
+            
+            let ikòn = "🔓";
+            if (!etap.debloke) ikòn = "🔒";
+            else if (etap.fini) ikòn = "✅";
+            if (etap.tip === 'pdf') ikòn = "📖";
+            if (etap.tip === 'egzamen') ikòn = "📝";
+            if (etap.tip === 'certificat') ikòn = "🎓";
+
+            let nivoEstatik = "";
+            if (etap.id === etapAktyelId && !etap.fini) {
+                nivoEstatik = `<span class="live-badge-status" style="background:#ff9f43; color:white;">En cours</span>`;
+            } else if (etap.fini) {
+                nivoEstatik = `<span class="live-badge-status" style="background:#2ec4b6; color:white;">Validé</span>`;
+            }
+
+            div.innerHTML = `
+                <div class="step-left-info">
+                    <span class="icon">${ikòn}</span>
+                    <span class="step-title">${etap.tit}</span>
+                </div>
+                ${nivoEstatik}
+            `;
+
+            div.onclick = () => {
+                if (etap.debloke) {
+                    ChajeEtap(etap.id);
+                } else {
+                    montreModal("Cours Bloqué", "Vous devez impérativement terminer l'étape précédente pour débloquer celle-ci.");
+                }
+            };
+            container.appendChild(div);
+        });
+    }
+
+    function ChajeEtap(id) {
+        etapAktyelId = id;
+        soveMemwaPwogresyon(); 
+
+        document.getElementById("pdf-section-block").style.display = "none";
+        document.getElementById("player-section-block").style.display = "none";
+        document.getElementById("forms-section-block").style.display = "none";
+        document.getElementById("certificate-section-block").style.display = "none";
+
+        const etap = dataEtapYo[id];
+        const nonSove = localStorage.getItem("elevation_student_name");
+
+        if (etap.tip === 'pdf') {
+            document.getElementById("pdf-section-block").style.display = "block";
+            document.getElementById("pdf-titre-pati").textContent = etap.tit;
+            document.getElementById("pdf-deskripsyon").textContent = etap.desc;
+            document.getElementById("pdf-frame-viewer").src = etap.pdfSrc;
+
+        } else if (etap.tip === 'kou') {
+            document.getElementById("player-section-block").style.display = "block";
+            document.getElementById("titre-pati-aktyel").textContent = etap.tit;
+            document.getElementById("deskripsyon-pati-aktyel").textContent = etap.desc;
+
+            const videoWrapper = document.getElementById("video-container-wrapper");
+            const btnValide = document.getElementById("btn-valide-videyo");
+
+            if (!nonSove) {
+                videoWrapper.innerHTML = "";
+                btnValide.style.display = "none";
+            } else {
+                // Sèvi ak balis <video> estanda pou tout videyo yo enkli sa ki sou Google Drive la
+                videoWrapper.innerHTML = `<video id="local-video-player" controls controlsList="nodownload" src="${etap.videoSrc}"></video>`;
+                
+                const elemanVideyoLaptop = document.getElementById("local-video-player");
+                elemanVideyoLaptop.ontimeupdate = () => {
+                    if (elemanVideyoLaptop.duration) {
+                        let pousantaj = (elemanVideyoLaptop.currentTime / elemanVideyoLaptop.duration) * 100;
+                        if (pousantaj >= 96) {
+                            if (!etap.fini) {
+                                btnValide.style.display = "inline-block";
+                            }
+                        } else {
+                            if (!etap.fini) {
+                                btnValide.style.display = "none";
+                            }
+                        }
+                    }
+                };
+
+                if (etap.fini) {
+                    btnValide.style.display = "inline-block";
+                }
+            }
+
+        } else if (etap.tip === 'egzamen') {
+            document.getElementById("forms-section-block").style.display = "block";
+            document.getElementById("forms-title").textContent = etap.tit;
+            rejenereQuizSit();
+            
+        } else if (etap.tip === 'certificat') {
+            document.getElementById("certificate-section-block").style.display = "block";
+        }
+
+        afichePlaylist();
+    }
+
+    function validePdfAktif() {
+        const etap = dataEtapYo[etapAktyelId];
+        etap.fini = true;
+        soveMemwaPwogresyon();
+        kalkilePwogresyonJeneral();
+        montreModal("Document Validé", "Félicitations ! Vous avez consulté le document. Étape suivante débloquée !");
+        deblokePwochenEtap(etapAktyelId);
+    }
+
+    function rejenereQuizSit() {
+        const containerQuiz = document.getElementById("quiz-container-content");
+        containerQuiz.innerHTML = "";
+
+        kesyonEgzamenYo.forEach((item, index) => {
+            let divQ = document.createElement("div");
+            divQ.className = "quiz-question";
+            
+            let optionsHTML = "";
+            item.options.forEach((opt, optIdx) => {
+                optionsHTML += `
+                    <label>
+                        <input type="radio" name="q_${index}" value="${optIdx}"> ${opt}
+                    </label>
+                `;
+            });
+
+            divQ.innerHTML = `
+                <h4>${item.q}</h4>
+                <div class="quiz-options">${optionsHTML}</div>
+            `;
+            containerQuiz.appendChild(divQ);
+        });
+    }
+
+    function soumètEgzamenSit() {
+        if (!localStorage.getItem("elevation_student_name")) {
+            montreModal("Action Bloquée", "Veuillez vous enregistrer d'abord.");
+            return;
+        }
+
+        let nòtKòrèk = 0;
+        kesyonEgzamenYo.forEach((item, index) => {
+            let reponsChwazi = document.querySelector(`input[name="q_${index}"]:checked`);
+            if (reponsChwazi && parseInt(reponsChwazi.value) === item.repons) {
+                nòtKòrèk++;
+            }
+        });
+
+        let pousantajNòt = (nòtKòrèk / kesyonEgzamenYo.length) * 100;
+
+        if (pousantajNòt >= 70) {
+            const etap = dataEtapYo[etapAktyelId];
+            etap.fini = true;
+            soveMemwaPwogresyon();
+            kalkilePwogresyonJeneral();
+            montreModal("Examen Réussi ! 🎉", `Félicitations ! Ou jwenn ${pousantajNòt}% (${nòtKòrèk}/${kesyonEgzamenYo.length}). Ou pase ak siksè, n ap debwoke etap k'ap swiv la!`);
+            deblokePwochenEtap(etapAktyelId);
+        } else {
+            montreModal("Échec de l'Examen", `Ou fè ${pousantajNòt}% (${nòtKòrèk}/${kesyonEgzamenYo.length}). Ou bezwen omwen 70% pou w pase. Tanpri revize kou a epi re-eseye!`);
+        }
+    }
+
+    function valideVideyoAktyel() {
+        const etap = dataEtapYo[etapAktyelId];
+        etap.fini = true;
+        soveMemwaPwogresyon();
+        kalkilePwogresyonJeneral();
+        montreModal("Cours Validé", "Félicitations ! Vous avez validé cette vidéo. Étape suivante débloquée !");
+        deblokePwochenEtap(etapAktyelId);
+    }
+
+    function deblokePwochenEtap(idKounyea) {
+        const pwochenId = idKounyea + 1;
+        if (dataEtapYo[pwochenId]) {
+            dataEtapYo[pwochenId].debloke = true;
+            soveMemwaPwogresyon();
+            afichePlaylist();
+            setTimeout(() => {
+                ChajeEtap(pwochenId);
+            }, 500);
+        }
+    }
+
+    function telechajeSetifikaPDF() {
+        const elementSètifika = document.getElementById("certificate-content-box");
+        const nonEtidyan = localStorage.getItem("elevation_student_name") || "Etudiant";
+        
+        const opsyon = {
+            margin:       10,
+            filename:     `Certificat_Elevation_Academie_${nonEtidyan.replace(/\s+/g, '_')}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        };
+
+        html2pdf().from(elementSètifika).set(opsyon).save();
+    }
+    </script>
+</body>
+</html>
